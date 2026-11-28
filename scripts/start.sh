@@ -9,7 +9,16 @@ WS=/workspace
 export OLLAMA_MODELS="$WS/ollama/models"   # models stay on the volume
 export OLLAMA_HOST=127.0.0.1:11434          # Ollama only reachable inside the pod
 export OLLAMA_KEEP_ALIVE=15m                # unload a brain 15 min after last use
-export OLLAMA_MAX_LOADED_MODELS=2           # Mind + one small brain on a 48GB card (voice runs outside Ollama)
+export OLLAMA_CONTEXT_LENGTH=32768          # 32K tokens per brain. Ollama's own default on big cards is 256K, which wouldn't fit the lineup
+export OLLAMA_FLASH_ATTENTION=1             # needed for the smaller KV cache below
+export OLLAMA_KV_CACHE_TYPE=q8_0            # about half the memory per token of context
+GPU_PLAN="${GPU_PLAN:-2xa100}"              # 2xa100 (default plan) or a40 (cheap backup)
+if [[ "$GPU_PLAN" == "a40" ]]; then
+  export OLLAMA_MAX_LOADED_MODELS=2         # Mind + one small brain; the rest swap in
+else
+  export OLLAMA_MAX_LOADED_MODELS=8         # all seven brains stay loaded across both A100s
+  export OLLAMA_NUM_PARALLEL=1              # one request per brain; more would multiply context memory
+fi
 export DATA_DIR="$WS/open-webui"            # chats, users, memory
 export OLLAMA_BASE_URL=http://127.0.0.1:11434
 export WHISPER_MODEL=small                  # speech-to-text model for voice chat (default is base)

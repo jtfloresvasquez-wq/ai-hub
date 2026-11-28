@@ -8,22 +8,23 @@ Status (Nov 28, 2026): scripts, docs and a browser extension ready. **Nothing re
 
 ## The plan in one line
 
-Rent one 48GB **NVIDIA A40 on RunPod (~$0.59/hr)**, a couple of hours at a time as a backup, keep the models on a **100GB network volume (~$7/month)**, run **Ollama** (serves the brains) + **Open WebUI** (the website, logins, voice), and shut the pod down when you're done.
+Rent **2x NVIDIA A100 80GB on RunPod Secure Cloud (~$4.18/hr)**, a couple of hours at a time, so every brain stays loaded at once. Keep the models on a **150GB network volume (~$10.50/month)**, run **Ollama** (serves the brains) + **Open WebUI** (the website, logins, voice), and shut the pod down when you're done.
 
 ## What it costs
 
-Prices read from [RunPod's pricing page](https://www.runpod.io/pricing) on Nov 25, 2026. They change, so check before renting.
+Prices read from [RunPod's pricing page](https://www.runpod.io/pricing) on Nov 28, 2026. They change, so check before renting.
 
 | Item | Price | Notes |
 | --- | --- | --- |
-| A40 48GB GPU (recommended) | $0.59/hr | Holds two big brains at once |
+| **2x A100 80GB PCIe, Secure Cloud (the plan)** | **$4.18/hr** ($2.09 each) | 160GB total: all brains loaded together |
+| 2x A100 80GB SXM, Secure Cloud | $4.38/hr ($2.19 each) | Slightly faster; not needed for this |
+| 2x A100 80GB, Community Cloud | from $2.38/hr | Cheaper, but hosts vary and may be less reliable |
+| A40 48GB (cheap backup plan) | $0.59/hr | Brains swap in and out; see below |
 | RTX 3090 24GB (budget) | $0.50/hr | One big brain at a time |
 | RTX 4090 24GB | $0.89/hr | Same models as 3090, ~1.5x faster |
-| Network volume, 100GB | ~$7/month | $0.07/GB/month; fits the core brains (~59GB) |
-| Network volume, 150GB | ~$10.50/month | needed only if you also pull Speed + Cyber Attack (~118GB total) |
-| 5-hour session on A40 | ~$2.95 | + storage |
-| 2-hour backup session on A40 | ~$1.18 | + storage |
-| $20/month budget | ~22 hours on A40 | after ~$7 storage |
+| Network volume, 150GB | ~$10.50/month | $0.07/GB/month; all brains are ~118GB |
+| 2-hour session on 2x A100 | ~$8.36 | + storage |
+| 4 hours a day for 30 days | ~$502/month | + storage; you only pay for hours the pod is on |
 
 No other rentals are needed. Models download free from Hugging Face. RunPod bills per second.
 
@@ -43,11 +44,15 @@ All picks were checked on their Hugging Face pages on Nov 28, 2026. **ABLITERATE
 | Screen (sees and clicks screens) | [UI-TARS-1.5-7B-GGUF](https://huggingface.co/Mungert/UI-TARS-1.5-7B-GGUF) | normal (no abliterated version found) | `Q6_K`, 6.25GB | ByteDance's open GUI agent model; Agent S recommends it for clicking accuracy |
 | Ears + Voice (live voice chat) | Whisper (built in) + [Kokoro-FastAPI](https://github.com/remsky/Kokoro-FastAPI) | normal | ~1-2GB total | Talk to it like a call: Open WebUI's call button, Whisper hears you, Kokoro talks back |
 
-On the 48GB A40: voice (~2GB) + Mind (17.4GB) + one small brain (Defense, Screen or Coder) stay loaded together. Speed and Cyber Attack (29.2GB each) load alone. Ollama swaps models automatically, which takes some seconds the first time each one loads.
+On 2x A100 (160GB): all seven brains (~118GB) plus voice and 32K of context each fit at once, so nothing swaps. `scripts/preload.sh` loads them all right after start. Ollama spreads them across both GPUs by itself.
 
 Why Defense is a separate model: the Cyber Attack model is tuned for offense. Dolphin3-Cyber's card lists blue-team training. It's built on an older 8B base, so for hard defense questions ask the Mind too.
 
-On a 24GB card (3090/4090), skip the 29.2GB files or use smaller quants; Mind, Coder and Agent each fit one at a time.
+Cheaper backup plan: one A40 48GB ($0.59/hr) runs the same repo. Set `GPU_PLAN=a40` before `start.sh`; then only the Mind plus one small brain stay loaded and the rest swap in. A 24GB card (3090/4090) can run the Mind, Coder and Agent one at a time.
+
+## Memory
+
+The hub remembers you through memory files plus search over them and your past chats. See [docs/memory.md](docs/memory.md) for how it works and how much each brain can hold in view.
 
 ## Extra tools
 
@@ -63,16 +68,17 @@ Steps marked **YOUR YES** need you to click or approve. Claude can do the rest f
 
 1. **YOUR YES:** make a RunPod account (accepting terms).
 2. **YOUR YES:** add credit, e.g. $10 (payment).
-3. **YOUR YES:** create a 100GB network volume in a data center with A40s (~$7/month ongoing).
-4. **YOUR YES:** deploy a pod: GPU = A40, template = RunPod PyTorch (any CUDA 12 image), attach the network volume at `/workspace`, expose HTTP port `8080`. Billing starts here.
+3. **YOUR YES:** create a 150GB network volume in a Secure Cloud data center that has A100 80GB (~$10.50/month ongoing).
+4. **YOUR YES:** deploy a pod: GPU = A100 80GB PCIe, GPU count = 2, Secure Cloud, template = RunPod PyTorch (any CUDA 12 image), attach the network volume at `/workspace`, expose HTTP port `8080`. Billing starts here.
 5. In the pod's web terminal, run:
    ```bash
    cd /workspace && git clone <this repo> ai-hub   # or upload the scripts folder
    bash ai-hub/scripts/start.sh
    ```
-6. Pull the brains (one time; they stay on the volume):
+6. Pull the brains (one time; they stay on the volume), then load them all:
    ```bash
-   bash /workspace/ai-hub/scripts/pull-models.sh
+   bash /workspace/ai-hub/scripts/pull-models.sh --all
+   bash /workspace/ai-hub/scripts/preload.sh
    ```
 7. Open the pod's port 8080 link right away and **create your admin account first** with a strong password. The link is public. Then in Admin > Settings, turn off new sign-ups.
 8. Voice: `bash /workspace/ai-hub/scripts/start-voice.sh`, then set Admin > Settings > Audio as in [docs/voice.md](docs/voice.md). In a chat, press the call button and talk.

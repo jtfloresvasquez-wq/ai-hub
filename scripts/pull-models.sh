@@ -12,7 +12,7 @@ CORE=(
   "hf.co/RavichandranJ/Dolphin3-Cyber-8B-GGUF:Q6_K"                                 # Cyber Defense 6.6GB
   "hf.co/Mungert/UI-TARS-1.5-7B-GGUF:Q6_K"                                          # Screen (GUI agent) ~6.25GB, not abliterated
 )
-BIG=(  # 29.2GB each: need a 48GB card and a 150GB volume (all models ~118GB)
+BIG=(  # 29.2GB each. Included on the 2x A100 plan; all models ~118GB, so use a 150GB volume
   "hf.co/huihui-ai/Huihui-Qwen3.6-35B-A3B-abliterated-MTP-GGUF:Q6_K"                # Speed
   "hf.co/huihui-ai/Huihui-CyberStrike-OffSec-35B-abliterated-GGUF:Q6_K"             # Cyber Attack
 )
