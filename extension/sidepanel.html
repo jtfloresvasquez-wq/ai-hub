@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>YupZ0 Hub</title><link rel="stylesheet" href="sidepanel.css"></head>
+<body>
+  <header>
+    <strong>YupZ0 Hub</strong>
+    <button id="toggleSettings" title="Settings">Settings</button>
+  </header>
+
+  <section id="settings" hidden>
+    <label>Hub URL <input id="hubUrl" placeholder="https://xxxx-8080.proxy.runpod.net"></label>
+    <label>API key <input id="apiKey" type="password" placeholder="from Open WebUI > Settings > Account"></label>
+    <label>Model <select id="model"></select></label>
+    <div class="row"><button id="loadModels">Load models</button><button id="save">Save</button></div>
+    <p class="hint" id="settingsMsg"></p>
+  </section>
+
+  <main id="log"></main>
+
+  <footer>
+    <textarea id="prompt" rows="3" placeholder="Ask, or tell it what to do on this page"></textarea>
+    <label class="check"><input type="checkbox" id="usePage" checked> Use this page</label>
+    <div class="row">
+      <button id="ask">Ask</button>
+      <button id="act">Plan steps</button>
+    </div>
+    <div id="plan" hidden>
+      <p><strong>Proposed steps</strong> (nothing runs until you press Run):</p>
+      <ol id="planList"></ol>
+      <div class="row"><button id="run" class="primary">Run</button><button id="cancel">Cancel</button></div>
+    </div>
+  </footer>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

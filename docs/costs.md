@@ -12,6 +12,8 @@
 
 Storage on RunPod: network volume $0.07/GB/month (100GB = ~$7). Pod volume disk $0.10/GB/month running, $0.20 stopped.
 
-Example: 5-hour A40 session = $2.95. $20/month = ~22 A40 hours after storage.
+Disk: core brains ~59GB fit a 100GB volume (~$7/month). Adding Speed + Cyber Attack makes ~118GB, so use 150GB (~$10.50/month).
+
+Example: 2-hour backup session on the A40 = ~$1.18. 5-hour session = $2.95. $20/month = ~22 A40 hours after storage.
 
 Sources: https://www.runpod.io/pricing · https://docs.vast.ai/instances/storage · https://huggingface.co/docs/inference-endpoints/pricing

@@ -1,12 +1,11 @@
 # Roadmap
 
 ## Phase 1 (this repo): chat + voice hub
-Ollama + Open WebUI, five brains, Whisper voice input.
+Ollama + Open WebUI, seven brains plus the IT Help preset, live voice chat (Whisper + Kokoro), computer use via Agent S, and a Chrome extension.
 
 ## Phase 2: Jarvis and specialists
-- Kokoro TTS for natural voice replies (Open WebUI Admin > Audio > OpenAI-compatible, pointing at a Kokoro-FastAPI server).
 - LangGraph supervisor: Mind routes each request to Coder, Agent, Speed or Cyber; supervisors can manage sub-supervisors (sub-agents).
-- Browser-Use for web browsing with a local model.
+- Browser-Use or Nanobrowser for longer multi-step web tasks.
 - ComfyUI for images (Z-Image-Turbo, Qwen-Image) and video (Wan 2.2 TI2V-5B).
 
 ## Phase 3: "growth"

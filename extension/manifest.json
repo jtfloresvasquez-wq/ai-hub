@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "YupZ0 Hub",
+  "version": "0.1.0",
+  "description": "Chat with your private AI hub, let it read the open page, and run the steps it proposes after you press Run.",
+  "permissions": ["sidePanel", "storage", "scripting", "activeTab", "tabs"],
+  "host_permissions": ["<all_urls>"],
+  "background": { "service_worker": "background.js" },
+  "side_panel": { "default_path": "sidepanel.html" },
+  "action": { "default_title": "Open YupZ0 Hub" }
+}
